@@ -9,40 +9,6 @@
   var localProfile = null;
   var profileDialog = null;
 
-  var NAV_BREAKPOINT_QUERY = '(max-width: 1024px)';
-
-  var LEAFLET_CSS_URLS = [
-    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-    'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'
-  ];
-  var LEAFLET_JS_URLS = [
-    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-    'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'
-  ];
-
-  // Carto removed because anonymous raster tiles now require an API key; Esri first, OSM last fallback.
-  var TILE_PROVIDERS = [
-    {
-      name: 'Esri World Street Map',
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      options: { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
-    },
-    {
-      name: 'Esri World Topo Map',
-      url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-      options: { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
-    },
-    {
-      name: 'OpenStreetMap',
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      options: { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
-    }
-  ];
-
-  function isMobileNavViewport() {
-    return window.matchMedia ? window.matchMedia(NAV_BREAKPOINT_QUERY).matches : window.innerWidth <= 1024;
-  }
-
   function readStoredProfile() {
     try {
       var storedProfile = window.localStorage.getItem('aaDemoProfile');
@@ -168,110 +134,103 @@
     var themeToggle = document.querySelector('.theme-toggle');
     if (!headerInner || !themeToggle) { return; }
 
-    var headerTools = headerInner.querySelector('.header-tools');
-    if (!headerTools) {
-      headerTools = document.createElement('div');
-      headerTools.className = 'header-tools';
-      headerInner.insertBefore(headerTools, themeToggle);
-      headerTools.appendChild(themeToggle);
-    }
+    var headerTools = document.createElement('div');
+    headerTools.className = 'header-tools';
+    headerInner.insertBefore(headerTools, themeToggle);
+    headerTools.appendChild(themeToggle);
 
-    if (!headerTools.querySelector('.account-toggle')) {
-      var profileButton = document.createElement('button');
-      profileButton.type = 'button';
-      profileButton.className = 'account-toggle';
-      profileButton.setAttribute('aria-label', 'Open local profile');
-      profileButton.title = 'Local profile';
-      profileButton.innerHTML = '<span class="account-icon" aria-hidden="true"></span>';
-      headerTools.appendChild(profileButton);
-      profileButton.addEventListener('click', function () { openProfileDialog('signin'); });
-    }
+    var profileButton = document.createElement('button');
+    profileButton.type = 'button';
+    profileButton.className = 'account-toggle';
+    profileButton.setAttribute('aria-label', 'Open local profile');
+    profileButton.title = 'Local profile';
+    profileButton.innerHTML = '<span class="account-icon" aria-hidden="true"></span>';
+    headerTools.appendChild(profileButton);
 
-    if (!profileDialog) {
-      profileDialog = document.createElement('dialog');
-      profileDialog.className = 'profile-dialog';
-      profileDialog.setAttribute('aria-labelledby', 'profileTitle');
-      profileDialog.innerHTML = '<div class="profile-dialog-header"><div><p class="section-kicker">YOUR FIELD NOTES</p><h2 id="profileTitle">Local profile</h2><p class="profile-subtitle">Save your checklist and keep your best field-decision score on this device.</p></div><button class="profile-close" type="button" aria-label="Close profile">&times;</button></div>' +
-        '<div class="profile-signed-in" hidden><p class="profile-welcome"></p><button class="profile-signout" type="button">Sign out on this device</button></div>' +
-        '<div class="profile-forms"><div class="profile-tabs" role="group" aria-label="Profile options"><button type="button" data-profile-view="signin" aria-pressed="true">Sign in</button><button type="button" data-profile-view="signup" aria-pressed="false">Create profile</button></div>' +
-        '<form id="profileSignin"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="planner-submit" type="submit">Sign in</button></form>' +
-        '<form id="profileSignup" hidden><label>Name<input name="name" type="text" autocomplete="name" maxlength="60" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required><small>Use at least 8 characters.</small></label><button class="planner-submit" type="submit">Create local profile</button></form>' +
-        '<p class="profile-message" role="status" aria-live="polite"></p></div>' +
-        '<p class="profile-note">Class demo only: your name, email, and a password hash stay in this browser. This is not secure account authentication and does not sync. Do not reuse a real password or enter sensitive information.</p>';
-      document.body.appendChild(profileDialog);
+    profileDialog = document.createElement('dialog');
+    profileDialog.className = 'profile-dialog';
+    profileDialog.setAttribute('aria-labelledby', 'profileTitle');
+    profileDialog.innerHTML = '<div class="profile-dialog-header"><div><p class="section-kicker">YOUR FIELD NOTES</p><h2 id="profileTitle">Local profile</h2><p class="profile-subtitle">Save your checklist and keep your best field-decision score on this device.</p></div><button class="profile-close" type="button" aria-label="Close profile">&times;</button></div>' +
+      '<div class="profile-signed-in" hidden><p class="profile-welcome"></p><button class="profile-signout" type="button">Sign out on this device</button></div>' +
+      '<div class="profile-forms"><div class="profile-tabs" role="group" aria-label="Profile options"><button type="button" data-profile-view="signin" aria-pressed="true">Sign in</button><button type="button" data-profile-view="signup" aria-pressed="false">Create profile</button></div>' +
+      '<form id="profileSignin"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="planner-submit" type="submit">Sign in</button></form>' +
+      '<form id="profileSignup" hidden><label>Name<input name="name" type="text" autocomplete="name" maxlength="60" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required><small>Use at least 8 characters.</small></label><button class="planner-submit" type="submit">Create local profile</button></form>' +
+      '<p class="profile-message" role="status" aria-live="polite"></p></div>' +
+      '<p class="profile-note">Class demo only: your name, email, and a password hash stay in this browser. This is not secure account authentication and does not sync. Do not reuse a real password or enter sensitive information.</p>';
+    document.body.appendChild(profileDialog);
 
-      profileDialog.querySelector('.profile-close').addEventListener('click', function () { profileDialog.close(); });
-      profileDialog.addEventListener('click', function (event) {
-        if (event.target === profileDialog) { profileDialog.close(); }
-      });
-      profileDialog.querySelectorAll('[data-profile-view]').forEach(function (tab) {
-        tab.addEventListener('click', function () { setProfileView(this.getAttribute('data-profile-view')); });
-      });
-      profileDialog.querySelector('#profileSignup').addEventListener('submit', async function (event) {
-        event.preventDefault();
-        var formData = new FormData(this);
-        try {
-          if (!window.crypto || !window.crypto.subtle) { throw new Error('Password hashing is unavailable.'); }
-          var email = String(formData.get('email')).trim().toLowerCase();
-          var saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
-          var salt = Array.prototype.map.call(saltBytes, function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
-          localProfile = {
-            name: String(formData.get('name')).trim(),
-            email: email,
-            passwordSalt: salt,
-            passwordHash: await hashProfilePassword(email, String(formData.get('password')), salt)
-          };
-          window.localStorage.setItem('aaDemoProfile', JSON.stringify(localProfile));
-          window.sessionStorage.setItem('aaDemoSignedIn', localProfile.email);
-          profileDialog.close();
-          refreshPlannerSaveControls();
-          refreshSavedQuizScore();
-        } catch (error) {
-          localProfile = null;
-          profileDialog.querySelector('.profile-message').textContent = 'Could not create the profile. This browser may not support password hashing or local storage.';
-        }
-      });
-      profileDialog.querySelector('#profileSignin').addEventListener('submit', async function (event) {
-        event.preventDefault();
-        var formData = new FormData(this);
+    profileButton.addEventListener('click', function () { openProfileDialog('signin'); });
+    profileDialog.querySelector('.profile-close').addEventListener('click', function () { profileDialog.close(); });
+    profileDialog.addEventListener('click', function (event) {
+      if (event.target === profileDialog) { profileDialog.close(); }
+    });
+    profileDialog.querySelectorAll('[data-profile-view]').forEach(function (tab) {
+      tab.addEventListener('click', function () { setProfileView(this.getAttribute('data-profile-view')); });
+    });
+    profileDialog.querySelector('#profileSignup').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var formData = new FormData(this);
+      try {
+        if (!window.crypto || !window.crypto.subtle) { throw new Error('Password hashing is unavailable.'); }
         var email = String(formData.get('email')).trim().toLowerCase();
-        var storedProfile = readStoredProfile();
-        if (!storedProfile || storedProfile.email !== email) {
-          profileDialog.querySelector('.profile-message').textContent = 'No saved profile matches that email on this device. Create a profile here first.';
-          return;
-        }
-        try {
-          if (!storedProfile.passwordSalt || !storedProfile.passwordHash) {
-            profileDialog.querySelector('.profile-message').textContent = 'This older profile has no password. Create a new local profile to use password sign-in.';
-            return;
-          }
-          var passwordHash = await hashProfilePassword(email, String(formData.get('password')), storedProfile.passwordSalt);
-          if (passwordHash !== storedProfile.passwordHash) {
-            profileDialog.querySelector('.profile-message').textContent = 'That password does not match this local profile.';
-            return;
-          }
-          window.sessionStorage.setItem('aaDemoSignedIn', storedProfile.email);
-        } catch (error) {
-          profileDialog.querySelector('.profile-message').textContent = 'Could not check the password in this browser.';
-          return;
-        }
-        localProfile = storedProfile;
+        var saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
+        var salt = Array.prototype.map.call(saltBytes, function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+        localProfile = {
+          name: String(formData.get('name')).trim(),
+          email: email,
+          passwordSalt: salt,
+          passwordHash: await hashProfilePassword(email, String(formData.get('password')), salt)
+        };
+        window.localStorage.setItem('aaDemoProfile', JSON.stringify(localProfile));
+        window.sessionStorage.setItem('aaDemoSignedIn', localProfile.email);
         profileDialog.close();
         refreshPlannerSaveControls();
         refreshSavedQuizScore();
-      });
-      profileDialog.querySelector('.profile-signout').addEventListener('click', function () {
-        try { window.sessionStorage.removeItem('aaDemoSignedIn'); } catch (error) { /* Storage may be unavailable. */ }
+      } catch (error) {
         localProfile = null;
-        profileDialog.close();
-        openProfileDialog('signin');
-        refreshPlannerSaveControls();
-        refreshSavedQuizScore();
-      });
-      profileDialog.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') { profileDialog.close(); }
-      });
-    }
+        profileDialog.querySelector('.profile-message').textContent = 'Could not create the profile. This browser may not support password hashing or local storage.';
+      }
+    });
+    profileDialog.querySelector('#profileSignin').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var formData = new FormData(this);
+      var email = String(formData.get('email')).trim().toLowerCase();
+      var storedProfile = readStoredProfile();
+      if (!storedProfile || storedProfile.email !== email) {
+        profileDialog.querySelector('.profile-message').textContent = 'No saved profile matches that email on this device. Create a profile here first.';
+        return;
+      }
+      try {
+        if (!storedProfile.passwordSalt || !storedProfile.passwordHash) {
+          profileDialog.querySelector('.profile-message').textContent = 'This older profile has no password. Create a new local profile to use password sign-in.';
+          return;
+        }
+        var passwordHash = await hashProfilePassword(email, String(formData.get('password')), storedProfile.passwordSalt);
+        if (passwordHash !== storedProfile.passwordHash) {
+          profileDialog.querySelector('.profile-message').textContent = 'That password does not match this local profile.';
+          return;
+        }
+        window.sessionStorage.setItem('aaDemoSignedIn', storedProfile.email);
+      } catch (error) {
+        profileDialog.querySelector('.profile-message').textContent = 'Could not check the password in this browser.';
+        return;
+      }
+      localProfile = storedProfile;
+      profileDialog.close();
+      refreshPlannerSaveControls();
+      refreshSavedQuizScore();
+    });
+    profileDialog.querySelector('.profile-signout').addEventListener('click', function () {
+      try { window.sessionStorage.removeItem('aaDemoSignedIn'); } catch (error) { /* Storage may be unavailable. */ }
+      localProfile = null;
+      profileDialog.close();
+      openProfileDialog('signin');
+      refreshPlannerSaveControls();
+      refreshSavedQuizScore();
+    });
+    profileDialog.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { profileDialog.close(); }
+    });
 
     readLocalProfile();
   }
@@ -288,15 +247,13 @@
       console.error('Unable to read theme preference:', error);
     }
 
-    var themeToggle = headerInner.querySelector('.theme-toggle');
-    if (!themeToggle) {
-      themeToggle = document.createElement('button');
-      themeToggle.type = 'button';
-      themeToggle.className = 'theme-toggle';
-      themeToggle.setAttribute('aria-pressed', 'false');
-      themeToggle.innerHTML = '<span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-toggle-label"></span>';
-      headerInner.insertBefore(themeToggle, visitorBox);
-    }
+    var themeToggle = document.createElement('button');
+    themeToggle.type = 'button';
+    themeToggle.className = 'theme-toggle';
+    themeToggle.setAttribute('aria-pressed', 'false');
+    themeToggle.innerHTML = '<span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-toggle-label"></span>';
+    headerInner.insertBefore(themeToggle, visitorBox);
+    if (mainNav) { mainNav.appendChild(visitorBox); }
 
     var themeLabel = themeToggle.querySelector('.theme-toggle-label');
 
@@ -305,9 +262,7 @@
       themeToggle.setAttribute('aria-pressed', isDarkMode ? 'true' : 'false');
       themeToggle.setAttribute('aria-label', 'Switch to ' + (isDarkMode ? 'light' : 'dark') + ' mode');
       themeToggle.title = 'Switch to ' + (isDarkMode ? 'light' : 'dark') + ' mode';
-      if (themeLabel) {
-        themeLabel.textContent = isDarkMode ? 'Light mode' : 'Dark mode';
-      }
+      themeLabel.textContent = isDarkMode ? 'Light mode' : 'Dark mode';
     }
 
     themeToggle.addEventListener('click', function () {
@@ -328,10 +283,11 @@
     var links = document.querySelectorAll('[data-nav-page]');
     for (var i = 0; i < links.length; i++) {
       var isCurrent = links[i].getAttribute('data-nav-page') === currentFile;
-      links[i].classList.toggle('active', isCurrent);
       if (isCurrent) {
+        links[i].className += ' active';
         links[i].setAttribute('aria-current', 'page');
       } else {
+        links[i].className = links[i].className.replace(/\s*active/g, '');
         links[i].removeAttribute('aria-current');
       }
     }
@@ -345,7 +301,7 @@
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
 
       var link = event.target.closest ? event.target.closest('a[href]') : null;
-      if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) { return; }
+      if (!link || link.target && link.target !== '_self' || link.hasAttribute('download')) { return; }
 
       var destination = new URL(link.href, window.location.href);
       if (destination.origin !== window.location.origin ||
@@ -363,34 +319,22 @@
   }
 
   function closeMobileMenu() {
-    if (mainNav) { mainNav.classList.remove('open'); }
+    if (mainNav) { mainNav.className = mainNav.className.replace(/\s*open/g, ''); }
     if (menuToggle) { menuToggle.setAttribute('aria-expanded', 'false'); }
-    if (dropItem && dropItem.classList) { dropItem.classList.remove('open'); }
-  }
-
-  function syncNavLayout() {
-    if (!isMobileNavViewport()) {
-      closeMobileMenu();
-      if (mainNav) {
-        mainNav.style.removeProperty('display');
-      }
-    }
+    if (dropItem) { dropItem.className = dropItem.className.replace(/\s*open/g, ''); }
   }
 
   initializeThemeToggle();
   initializeLocalProfile();
   updateCurrentPage();
   initializePageTransitions();
-  syncNavLayout();
-
-  window.addEventListener('resize', syncNavLayout);
 
   if (dropToggle && dropItem) {
     dropToggle.addEventListener('click', function (event) {
-      if (isMobileNavViewport()) {
-        if (!dropItem.classList.contains('open')) {
+      if (window.matchMedia('(max-width: 1320px)').matches) {
+        if (dropItem.className.indexOf('open') === -1) {
           event.preventDefault();
-          dropItem.classList.add('open');
+          dropItem.className += ' open';
         } else {
           closeMobileMenu();
         }
@@ -398,19 +342,19 @@
     });
 
     document.addEventListener('click', function (event) {
-      if (!dropItem.contains(event.target) && isMobileNavViewport()) {
-        dropItem.classList.remove('open');
+      if (!dropItem.contains(event.target) && window.matchMedia('(max-width: 1320px)').matches) {
+        dropItem.className = dropItem.className.replace(/\s*open/g, '');
       }
     });
   }
 
   if (menuToggle && mainNav) {
     menuToggle.addEventListener('click', function () {
-      var isOpen = mainNav.classList.contains('open');
+      var isOpen = mainNav.className.indexOf('open') !== -1;
       if (isOpen) {
         closeMobileMenu();
       } else {
-        mainNav.classList.add('open');
+        mainNav.className += ' open';
         menuToggle.setAttribute('aria-expanded', 'true');
       }
     });
@@ -418,7 +362,7 @@
     var pageLinks = mainNav.querySelectorAll('a[href]');
     for (var linkIndex = 0; linkIndex < pageLinks.length; linkIndex++) {
       pageLinks[linkIndex].addEventListener('click', function () {
-        if (this !== dropToggle || !isMobileNavViewport()) {
+        if (this !== dropToggle || !window.matchMedia('(max-width: 1320px)').matches) {
           closeMobileMenu();
         }
       });
@@ -484,10 +428,71 @@
   }
 
   var locationText = 'Location unavailable';
-  var tickerElement = document.getElementById('tickerText');
+  var tickerTrackElement = null;
+
+  function createTicker() {
+    // Purane ticker / bar hata do taake sirf ek hi bar rahe
+    var oldTicker = document.querySelector('.ticker');
+    if (oldTicker) { oldTicker.remove(); }
+    var oldText = document.getElementById('tickerText');
+    if (oldText) { oldText.remove(); }
+    var oldBar = document.querySelector('.aa-ticker-bar');
+    if (oldBar) { oldBar.remove(); }
+
+    if (!document.getElementById('aaTickerStyle')) {
+      var style = document.createElement('style');
+      style.id = 'aaTickerStyle';
+      style.textContent =
+        '.aa-ticker-bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;' +
+        'width:100vw!important;max-width:100%!important;min-height:36px;' +
+        'height:calc(36px + env(safe-area-inset-bottom,0px));' +
+        'padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden!important;' +
+        'display:flex!important;align-items:center;background:#1f3a47!important;color:#fff!important;' +
+        'font:500 14px/1.2 system-ui,-apple-system,Segoe UI,Arial,sans-serif;' +
+        'white-space:nowrap;border-top:2px solid #d28b42;' +
+        'z-index:2147483647!important;visibility:visible!important;opacity:1!important;' +
+        'pointer-events:auto;isolation:isolate}' +
+        '.aa-ticker-track{display:inline-flex!important;align-items:center;flex-shrink:0;' +
+        'white-space:nowrap;will-change:transform;animation:aa-ticker-marquee 28s linear infinite}' +
+        '.aa-ticker-item{display:inline-block;padding-right:4rem;white-space:nowrap}' +
+        '.aa-ticker-bar:hover .aa-ticker-track{animation-play-state:paused}' +
+        '@keyframes aa-ticker-marquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}' +
+        'html,body{overflow-x:clip}' +
+        'body{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))!important}' +
+        '@media (prefers-reduced-motion:reduce){.aa-ticker-track{animation:none!important;transform:none!important}}' +
+        '@media print{.aa-ticker-bar{display:none!important}}';
+      document.head.appendChild(style);
+    }
+
+    var bar = document.createElement('div');
+    bar.className = 'aa-ticker-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Live date, time and location');
+
+    var track = document.createElement('div');
+    track.className = 'aa-ticker-track';
+    track.id = 'tickerText';
+
+    var copyA = document.createElement('span');
+    copyA.className = 'aa-ticker-item';
+    var copyB = document.createElement('span');
+    copyB.className = 'aa-ticker-item';
+    copyB.setAttribute('aria-hidden', 'true');
+
+    track.appendChild(copyA);
+    track.appendChild(copyB);
+    bar.appendChild(track);
+
+    var mountTarget = document.body || document.documentElement;
+    mountTarget.appendChild(bar);
+    tickerTrackElement = track;
+    return track;
+  }
+
+  var tickerElement = createTicker();
 
   function updateTicker() {
-    if (!tickerElement) { return; }
+    if (!tickerTrackElement) { return; }
     var now = new Date();
     var dateText = new Intl.DateTimeFormat(undefined, {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
@@ -495,8 +500,13 @@
     var timeText = new Intl.DateTimeFormat(undefined, {
       hour: '2-digit', minute: '2-digit', second: '2-digit'
     }).format(now);
-    tickerElement.textContent = 'Alpine Ascents  |  Date: ' + dateText +
+    var message = 'Alpine Ascents  |  Date: ' + dateText +
       '  |  Time: ' + timeText + '  |  Location: ' + locationText;
+
+    var items = tickerTrackElement.querySelectorAll('.aa-ticker-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].textContent = message;
+    }
   }
 
   function detectLocation() {
@@ -535,240 +545,68 @@
     hmi: { name: 'Himalayan Mountaineering Institute', city: 'Darjeeling, India', coords: [27.039, 88.264] }
   };
 
-  var mapInstance = null;
-  var mapRetryTimer = null;
-  var leafletLoadingPromise = null;
-
-  function loadStylesheetOnce(href) {
-    if (document.querySelector('link[href="' + href + '"]')) { return; }
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    document.head.appendChild(link);
-  }
-
-  function loadScriptFromUrls(urls, index, resolve, reject) {
-    if (index >= urls.length) {
-      reject(new Error('All Leaflet script URLs failed to load.'));
-      return;
-    }
-    var script = document.createElement('script');
-    script.src = urls[index];
-    script.async = true;
-    script.onload = function () {
-      if (window.L && typeof window.L.map === 'function') {
-        resolve(window.L);
-      } else {
-        loadScriptFromUrls(urls, index + 1, resolve, reject);
-      }
-    };
-    script.onerror = function () {
-      loadScriptFromUrls(urls, index + 1, resolve, reject);
-    };
-    document.head.appendChild(script);
-  }
-
-  function ensureLeafletLoaded() {
-    if (window.L && typeof window.L.map === 'function') {
-      return Promise.resolve(window.L);
-    }
-    if (leafletLoadingPromise) {
-      return leafletLoadingPromise;
-    }
-    loadStylesheetOnce(LEAFLET_CSS_URLS[0]);
-    leafletLoadingPromise = new Promise(function (resolve, reject) {
-      loadScriptFromUrls(LEAFLET_JS_URLS, 0, resolve, reject);
-    }).catch(function (error) {
-      leafletLoadingPromise = null;
-      throw error;
-    });
-    return leafletLoadingPromise;
-  }
-
-  function renderOfflineClubDirectory(mapElement, message) {
-    var isFileProtocol = window.location.protocol === 'file:';
-    var hint = isFileProtocol
-      ? ' Open via a local server (such as Live Server) for live map tiles.'
-      : '';
-    var itemsHtml = Object.keys(clubData).map(function (id) {
-      var club = clubData[id];
-      return '<li><strong>' + club.name + '</strong> <span>' + club.city + ' (' + club.coords[0] + ', ' + club.coords[1] + ')</span></li>';
-    }).join('');
-
-    mapElement.innerHTML =
-      '<div class="map-fallback" role="status">' +
-        '<p>' + message + hint + '</p>' +
-        '<ul class="map-fallback-list">' + itemsHtml + '</ul>' +
-        '<button type="button" class="map-retry-btn">Retry map</button>' +
-      '</div>';
-
-    var retryBtn = mapElement.querySelector('.map-retry-btn');
-    if (retryBtn) {
-      retryBtn.addEventListener('click', function () {
-        leafletLoadingPromise = null;
-        initializeClubMap(0);
-      });
-    }
-  }
-
-  function initializeClubMap(attempt) {
-    var retries = typeof attempt === 'number' ? attempt : 0;
+  function initializeClubMap() {
     var mapElement = document.getElementById('clubMap');
     if (!mapElement) { return; }
-
-    if (mapRetryTimer) {
-      window.clearTimeout(mapRetryTimer);
-      mapRetryTimer = null;
-    }
-
-    if (!window.L || typeof window.L.map !== 'function') {
-      if (retries === 0) {
-        ensureLeafletLoaded().then(function () {
-          initializeClubMap(1);
-        }).catch(function () {
-          renderOfflineClubDirectory(
-            mapElement,
-            'Interactive map unavailable (Leaflet library could not load). Club coordinates are listed below:'
-          );
-        });
-        return;
-      }
-      if (retries < 8) {
-        mapRetryTimer = window.setTimeout(function () {
-          initializeClubMap(retries + 1);
-        }, 250);
-        return;
-      }
-      renderOfflineClubDirectory(
-        mapElement,
-        'Interactive map unavailable (Leaflet library did not load). Club coordinates are listed below:'
-      );
+    if (!window.L) {
+      mapElement.textContent = 'Interactive map unavailable. Organization names and home cities are listed alongside.';
       return;
     }
 
-    try {
-      if (mapInstance) {
-        mapInstance.remove();
-        mapInstance = null;
+    var map = window.L.map(mapElement, { scrollWheelZoom: false }).setView([39, -20], 2);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    var markers = {};
+    function selectClub(id, centerMap) {
+      var choices = document.querySelectorAll('.club-choice');
+      for (var i = 0; i < choices.length; i++) {
+        var selected = choices[i].getAttribute('data-club-id') === id;
+        choices[i].className = selected ? 'club-choice active' : 'club-choice';
+        choices[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
       }
-
-      mapElement.classList.remove('map-tiles-blocked');
-      var existingNotice = mapElement.querySelector('.map-tile-warning');
-      if (existingNotice) { existingNotice.remove(); }
-
-      var map = window.L.map(mapElement, { scrollWheelZoom: false }).setView([39, -20], 2);
-      mapInstance = map;
-
-      var providerIndex = 0;
-      var activeTileLayer = null;
-
-      function mountTileProvider(index) {
-        var provider = TILE_PROVIDERS[index];
-        if (!provider) {
-          var notice = document.createElement('div');
-          notice.className = 'map-tile-warning';
-          notice.textContent = 'External map tiles blocked; showing club markers on clean fallback grid.';
-          mapElement.appendChild(notice);
-          mapElement.classList.add('map-tiles-blocked');
-          return;
-        }
-
-        if (activeTileLayer) {
-          map.removeLayer(activeTileLayer);
-        }
-
-        var tileErrors = 0;
-        var tileLoads = 0;
-        var switched = false;
-        var layer = window.L.tileLayer(provider.url, provider.options);
-
-        layer.on('tileload', function () {
-          tileLoads += 1;
-        });
-
-        layer.on('tileerror', function () {
-          tileErrors += 1;
-          if (!switched && tileLoads === 0 && tileErrors >= 3) {
-            switched = true;
-            providerIndex = index + 1;
-            mountTileProvider(providerIndex);
-          }
-        });
-
-        layer.addTo(map);
-        activeTileLayer = layer;
-      }
-
-      mountTileProvider(0);
-
-      var markers = {};
-      function selectClub(id, centerMap) {
-        var choices = document.querySelectorAll('.club-choice');
-        for (var i = 0; i < choices.length; i++) {
-          var selected = choices[i].getAttribute('data-club-id') === id;
-          choices[i].classList.toggle('active', selected);
-          choices[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
-        }
-        for (var markerId in markers) {
-          if (!Object.prototype.hasOwnProperty.call(markers, markerId)) { continue; }
-          var activeMarker = markerId === id;
-          markers[markerId].setStyle({
-            color: activeMarker ? '#d28b42' : '#277f9d',
-            fillColor: activeMarker ? '#d28b42' : '#5eabc2',
-            radius: activeMarker ? 9 : 7
-          });
-        }
-        if (centerMap && markers[id] && clubData[id]) {
-          map.setView(clubData[id].coords, 6);
-          markers[id].openPopup();
-        }
-      }
-
-      var coordinates = [];
-      for (var id in clubData) {
-        if (!Object.prototype.hasOwnProperty.call(clubData, id)) { continue; }
-        (function (clubId) {
-          var club = clubData[clubId];
-          var marker = window.L.circleMarker(club.coords, {
-            radius: 7, color: '#277f9d', weight: 2, fillColor: '#5eabc2', fillOpacity: 1
-          }).addTo(map);
-          marker.bindPopup('<strong>' + club.name + '</strong><br>' + club.city);
-          marker.on('click', function () { selectClub(clubId, false); });
-          markers[clubId] = marker;
-          coordinates.push(club.coords);
-        })(id);
-      }
-      if (coordinates.length) {
-        map.fitBounds(coordinates, { padding: [24, 24] });
-      }
-
-      var clubChoices = document.querySelectorAll('.club-choice');
-      for (var choiceIndex = 0; choiceIndex < clubChoices.length; choiceIndex++) {
-        clubChoices[choiceIndex].setAttribute('aria-pressed', 'false');
-        clubChoices[choiceIndex].addEventListener('click', function () {
-          selectClub(this.getAttribute('data-club-id'), true);
+      for (var markerId in markers) {
+        if (!Object.prototype.hasOwnProperty.call(markers, markerId)) { continue; }
+        var activeMarker = markerId === id;
+        markers[markerId].setStyle({
+          color: activeMarker ? '#d28b42' : '#277f9d',
+          fillColor: activeMarker ? '#d28b42' : '#5eabc2',
+          radius: activeMarker ? 9 : 7
         });
       }
-      selectClub('aac', false);
-
-      var refreshMapSize = function () {
-        if (mapInstance) { mapInstance.invalidateSize(); }
-      };
-      window.setTimeout(refreshMapSize, 100);
-      window.setTimeout(refreshMapSize, 400);
-      window.addEventListener('load', refreshMapSize, { once: true });
-
-      if ('ResizeObserver' in window) {
-        var resizeObserver = new ResizeObserver(refreshMapSize);
-        resizeObserver.observe(mapElement);
+      if (centerMap && markers[id]) {
+        map.setView(clubData[id].coords, 6);
+        markers[id].openPopup();
       }
-    } catch (error) {
-      console.error('Club map initialization failed:', error);
-      renderOfflineClubDirectory(
-        mapElement,
-        'Interactive map unavailable due to an initialization error. Club coordinates are listed below:'
-      );
     }
+
+    var coordinates = [];
+    for (var id in clubData) {
+      if (!Object.prototype.hasOwnProperty.call(clubData, id)) { continue; }
+      (function (clubId) {
+        var club = clubData[clubId];
+        var marker = window.L.circleMarker(club.coords, {
+          radius: 7, color: '#277f9d', weight: 2, fillColor: '#5eabc2', fillOpacity: 1
+        }).addTo(map);
+        marker.bindPopup('<strong>' + club.name + '</strong><br>' + club.city);
+        marker.on('click', function () { selectClub(clubId, false); });
+        markers[clubId] = marker;
+        coordinates.push(club.coords);
+      })(id);
+    }
+    if (coordinates.length) { map.fitBounds(coordinates, { padding: [24, 24] }); }
+
+    var clubChoices = document.querySelectorAll('.club-choice');
+    for (var choiceIndex = 0; choiceIndex < clubChoices.length; choiceIndex++) {
+      clubChoices[choiceIndex].setAttribute('aria-pressed', 'false');
+      clubChoices[choiceIndex].addEventListener('click', function () {
+        selectClub(this.getAttribute('data-club-id'), true);
+      });
+    }
+    selectClub('aac', false);
+    window.setTimeout(function () { map.invalidateSize(); }, 100);
   }
 
   function initializeClimbPlanner() {
@@ -901,5 +739,5 @@
   updateTicker();
   window.setInterval(updateTicker, 1000);
   detectLocation();
-  initializeClubMap(0);
+  initializeClubMap();
 })();
