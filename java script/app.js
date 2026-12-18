@@ -428,7 +428,6 @@
   }
 
   var locationText = 'Location unavailable';
-  var tickerTrackElement = null;
 
   function createTicker() {
     // Purane ticker / bar hata do taake sirf ek hi bar rahe
@@ -443,23 +442,16 @@
       var style = document.createElement('style');
       style.id = 'aaTickerStyle';
       style.textContent =
-        '.aa-ticker-bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;' +
-        'width:100vw!important;max-width:100%!important;min-height:36px;' +
-        'height:calc(36px + env(safe-area-inset-bottom,0px));' +
-        'padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden!important;' +
-        'display:flex!important;align-items:center;background:#1f3a47!important;color:#fff!important;' +
-        'font:500 14px/1.2 system-ui,-apple-system,Segoe UI,Arial,sans-serif;' +
-        'white-space:nowrap;border-top:2px solid #d28b42;' +
-        'z-index:2147483647!important;visibility:visible!important;opacity:1!important;' +
-        'pointer-events:auto;isolation:isolate}' +
-        '.aa-ticker-track{display:inline-flex!important;align-items:center;flex-shrink:0;' +
-        'white-space:nowrap;will-change:transform;animation:aa-ticker-marquee 28s linear infinite}' +
-        '.aa-ticker-item{display:inline-block;padding-right:4rem;white-space:nowrap}' +
-        '.aa-ticker-bar:hover .aa-ticker-track{animation-play-state:paused}' +
-        '@keyframes aa-ticker-marquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}' +
-        'html,body{overflow-x:clip}' +
-        'body{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))!important}' +
-        '@media (prefers-reduced-motion:reduce){.aa-ticker-track{animation:none!important;transform:none!important}}' +
+        '.aa-ticker-bar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%;' +
+        'z-index:2147483647;box-sizing:border-box;height:calc(36px + env(safe-area-inset-bottom,0px));' +
+        'padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden;display:flex!important;align-items:center;' +
+        'background:#1f3a47;color:#fff;font:14px/1 system-ui,Arial,sans-serif;white-space:nowrap;' +
+        'border-top:2px solid #d28b42;visibility:visible!important;opacity:1!important;transform:none!important}' +
+        '.aa-ticker-text{display:inline-block;padding-left:100%;white-space:nowrap;will-change:transform;' +
+        'animation:aa-ticker 30s linear infinite}' +
+        '.aa-ticker-bar:hover .aa-ticker-text{animation-play-state:paused}' +
+        '@keyframes aa-ticker{from{transform:translateX(0)}to{transform:translateX(-100%)}}' +
+        'body{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}' +
         '@media print{.aa-ticker-bar{display:none!important}}';
       document.head.appendChild(style);
     }
@@ -469,30 +461,18 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Live date, time and location');
 
-    var track = document.createElement('div');
-    track.className = 'aa-ticker-track';
-    track.id = 'tickerText';
-
-    var copyA = document.createElement('span');
-    copyA.className = 'aa-ticker-item';
-    var copyB = document.createElement('span');
-    copyB.className = 'aa-ticker-item';
-    copyB.setAttribute('aria-hidden', 'true');
-
-    track.appendChild(copyA);
-    track.appendChild(copyB);
-    bar.appendChild(track);
-
-    var mountTarget = document.body || document.documentElement;
-    mountTarget.appendChild(bar);
-    tickerTrackElement = track;
-    return track;
+    var text = document.createElement('span');
+    text.id = 'tickerText';
+    text.className = 'aa-ticker-text';
+    bar.appendChild(text);
+    document.documentElement.appendChild(bar);
+    return text;
   }
 
   var tickerElement = createTicker();
 
   function updateTicker() {
-    if (!tickerTrackElement) { return; }
+    if (!tickerElement) { return; }
     var now = new Date();
     var dateText = new Intl.DateTimeFormat(undefined, {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
@@ -500,13 +480,8 @@
     var timeText = new Intl.DateTimeFormat(undefined, {
       hour: '2-digit', minute: '2-digit', second: '2-digit'
     }).format(now);
-    var message = 'Alpine Ascents  |  Date: ' + dateText +
+    tickerElement.textContent = 'Alpine Ascents  |  Date: ' + dateText +
       '  |  Time: ' + timeText + '  |  Location: ' + locationText;
-
-    var items = tickerTrackElement.querySelectorAll('.aa-ticker-item');
-    for (var i = 0; i < items.length; i++) {
-      items[i].textContent = message;
-    }
   }
 
   function detectLocation() {
