@@ -20,11 +20,8 @@ body {
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
   background: #f2f6fa;
   color: #1c2b3a;
-  padding-top: 70px;      /* space for fixed header */
+  padding-top: 70px;
   padding-bottom: 0;
-}
-
-body {
   animation: site-page-enter 450ms ease both;
   transition: opacity 280ms ease;
 }
@@ -59,8 +56,6 @@ ul { list-style: none; }
   height: 100%;
   margin: 0 auto;
   padding: 0 16px;
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -68,8 +63,6 @@ ul { list-style: none; }
 
 /* ================= LOGO ================= */
 .logo {
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
   align-items: center;
   color: var(--alpine-snow);
@@ -105,8 +98,6 @@ ul { list-style: none; }
 }
 
 .menu {
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
   flex: 1;
   min-width: 0;
@@ -136,21 +127,26 @@ ul { list-style: none; }
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  -webkit-transition: background-color 0.2s ease, color 0.2s ease;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .nav-link:hover {
-  background-color: rgba(243, 247, 239, 0.1);
-  color: var(--alpine-snow);
+  background-color: rgba(243, 247, 239, 0.14);
+  color: var(--alpine-sunrise);
 }
 
-.nav-link.active {
-  background-color: rgba(185, 217, 204, 0.13);
-  color: var(--alpine-snow);
+/* Active page / hash / dropdown parent highlight */
+.nav-link.active,
+.nav-link[aria-current="page"],
+.menu > li.has-active > .nav-link {
+  background-color: rgba(216, 166, 106, 0.2);
+  color: var(--alpine-sunrise);
+  font-weight: 700;
 }
 
-.menu > li > .nav-link.active::before {
+.menu > li > .nav-link.active::before,
+.menu > li > .nav-link[aria-current="page"]::before,
+.menu > li.has-active > .nav-link::before {
   position: absolute;
   content: "";
   height: 2px;
@@ -161,7 +157,7 @@ ul { list-style: none; }
   border-radius: 2px;
 }
 
-/* ================= DROPDOWN (fade in / out) ================= */
+/* ================= DROPDOWN ================= */
 .dropdown {
   position: absolute;
   top: calc(100% + 8px);
@@ -174,7 +170,6 @@ ul { list-style: none; }
   box-shadow: 0 12px 26px rgba(8, 26, 25, 0.28);
   opacity: 0;
   visibility: hidden;
-  -webkit-transition: opacity 0.35s ease, visibility 0.35s;
   transition: opacity 0.35s ease, visibility 0.35s;
 }
 
@@ -186,10 +181,8 @@ ul { list-style: none; }
   visibility: visible;
 }
 
-/* ================= VISITOR COUNT (top right) ================= */
+/* ================= VISITOR COUNT ================= */
 .visitor-box {
-  display: -webkit-flex;
-  display: -ms-flexbox;
   display: flex;
   flex: 0 0 auto;
   flex-direction: row;
@@ -359,11 +352,10 @@ body.dark-mode .profile-tabs { background: #203638; }
   height: 3px;
   margin: 5px 0;
   background: var(--alpine-snow);
-  -webkit-transition: all 0.3s;
   transition: all 0.3s;
 }
 
-/* ================= PAGES (SPA fade) ================= */
+/* ================= PAGES ================= */
 .content {
   max-width: 1100px;
   margin: 0 auto;
@@ -459,14 +451,9 @@ body.dark-mode .profile-tabs { background: #203638; }
   line-height: 38px;
   padding-left: 0;
   font-size: 15px;
-  -webkit-animation: ticker-scroll 22s linear infinite;
   animation: ticker-scroll 22s linear infinite;
 }
 
-@-webkit-keyframes ticker-scroll {
-  0%   { -webkit-transform: translateX(100vw); }
-  100% { -webkit-transform: translateX(-100%); }
-}
 @keyframes ticker-scroll {
   0%   { transform: translateX(100vw); }
   100% { transform: translateX(-100%); }
@@ -476,9 +463,6 @@ body.dark-mode .profile-tabs { background: #203638; }
 @media (max-width: 1320px) {
   .nav-link { padding: 24px 7px; font-size: 13px; }
   .logo-text { font-size: 17px; }
-}
-
-@media (max-width: 1320px) {
   .menu-toggle { display: block; }
 
   .main-nav {
@@ -492,7 +476,6 @@ body.dark-mode .profile-tabs { background: #203638; }
     max-height: 0;
     overflow: hidden;
     opacity: 0;
-    -webkit-transition: max-height 0.4s ease, opacity 0.4s ease;
     transition: max-height 0.4s ease, opacity 0.4s ease;
   }
 
@@ -505,7 +488,6 @@ body.dark-mode .profile-tabs { background: #203638; }
   .menu { display: block; }
   .nav-link { padding: 14px 20px; }
 
-  /* dropdown becomes an inline accordion */
   .dropdown {
     position: static;
     display: none;
@@ -552,7 +534,7 @@ body {
 .nav-link:hover,
 .nav-link.active:hover {
   background: rgba(94, 171, 194, 0.2);
-  color: #fff;
+  color: var(--alpine-sunrise);
 }
 
 .nav-link:focus-visible {
@@ -560,9 +542,12 @@ body {
   color: #fff;
 }
 
-.nav-link.active {
-  background: rgba(94, 171, 194, 0.2);
-  color: #fff;
+.nav-link.active,
+.nav-link[aria-current="page"],
+.menu > li.has-active > .nav-link {
+  background: rgba(216, 166, 106, 0.22);
+  color: var(--alpine-sunrise);
+  font-weight: 700;
 }
 
 .nav-link:focus-visible,
@@ -634,7 +619,6 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 64vh;
   min-height: max(460px, 64vh);
   padding: 64px max(7vw, calc((100vw - 1120px) / 2));
   overflow: hidden;
@@ -1288,11 +1272,9 @@ body.dark-mode .source-links strong { color: var(--alpine-text); }
 .ticker-track { font-size: 13px; }
 
 @media (max-width: 1320px) {
-  .nav-link { padding: 14px 20px; font-size: 14px; }
+  .nav-link { padding: 14px 20px; font-size: 14px; height: auto; min-height: 48px; }
   .header-inner { justify-content: flex-start; }
   .main-nav { background: var(--alpine-ink); }
-  .main-nav .nav-link { padding: 14px 20px; }
-  .main-nav .nav-link { height: auto; min-height: 48px; }
   .main-nav .dropdown .nav-link { padding-left: 38px; }
   .main-nav > .visitor-box { width: fit-content; margin: 8px 20px 16px; }
   .menu-toggle { margin-left: auto; }
@@ -1536,7 +1518,6 @@ body.dark-mode .guide-page::after {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  /* Keep the requested ticker and fade effects active even with reduced motion enabled. */
   body { animation: site-page-enter 450ms ease both !important; animation-duration: 450ms !important; transition: opacity 280ms ease !important; transition-duration: 280ms !important; }
   body.page-exit { animation: none !important; opacity: 0; }
   .dropdown { transition-duration: 350ms !important; }

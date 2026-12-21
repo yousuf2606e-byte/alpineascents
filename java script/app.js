@@ -278,19 +278,142 @@
     applyTheme();
   }
 
-  function updateCurrentPage() {
-    var currentFile = window.location.pathname.split('/').pop() || 'index.html';
-    var links = document.querySelectorAll('[data-nav-page]');
+  function normalizeRouteFile(pathname) {
+    var clean = decodeURIComponent(pathname || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .pop()
+      .toLowerCase();
+    return (!clean || clean === '/') ? 'index.html' : clean;
+  }
+
+  function getNavLinks() {
+    if (!mainNav) { return []; }
+    return Array.prototype.slice.call(mainNav.querySelectorAll('.menu a[href], .nav-link[href]')).filter(function (link) {
+      var href = (link.getAttribute('href') || '').trim();
+      return href && href !== '#' && href.indexOf('javascript:') !== 0;
+    });
+  }
+
+  function clearNavActiveStates(links) {
     for (var i = 0; i < links.length; i++) {
-      var isCurrent = links[i].getAttribute('data-nav-page') === currentFile;
-      if (isCurrent) {
-        links[i].className += ' active';
-        links[i].setAttribute('aria-current', 'page');
-      } else {
-        links[i].className = links[i].className.replace(/\s*active/g, '');
-        links[i].removeAttribute('aria-current');
+      links[i].classList.remove('active', 'is-clicked');
+      links[i].removeAttribute('aria-current');
+      var parentLi = links[i].closest ? links[i].closest('li') : null;
+      if (parentLi) {
+        parentLi.classList.remove('has-active', 'is-clicked');
       }
     }
+  }
+
+  function markNavLinkActive(link) {
+    if (!link) { return; }
+    link.classList.add('active');
+    link.setAttribute('aria-current', 'page');
+    var parentLi = link.closest ? link.closest('li') : null;
+    if (parentLi) {
+      parentLi.classList.add('has-active');
+      var topParent = parentLi.parentElement && parentLi.parentElement.closest ? parentLi.parentElement.closest('li') : null;
+      if (topParent) {
+        topParent.classList.add('has-active');
+      }
+    }
+  }
+
+  function updateCurrentPage() {
+    var links = getNavLinks();
+    if (!links.length) { return; }
+
+    var currentFile = normalizeRouteFile(window.location.pathname);
+    var currentHash = (window.location.hash || '').toLowerCase();
+
+    clearNavActiveStates(links);
+
+    var matched = false;
+    var parsedLinks = links.map(function (link) {
+      var url = null;
+      try { url = new URL(link.getAttribute('href'), window.location.href); } catch (e) { url = null; }
+      return {
+        link: link,
+        file: url ? normalizeRouteFile(url.pathname) : '',
+        hash: url ? (url.hash || '').toLowerCase() : '',
+        navPage: (link.getAttribute('data-nav-page') || '').toLowerCase()
+      };
+    });
+
+    if (currentHash) {
+      for (var i = 0; i < parsedLinks.length; i++) {
+        var item = parsedLinks[i];
+        if ((item.file === currentFile || item.navPage === currentFile) && item.hash === currentHash) {
+          markNavLinkActive(item.link);
+          matched = true;
+        }
+      }
+    }
+
+    if (!matched) {
+      for (var j = 0; j < parsedLinks.length; j++) {
+        var fileItem = parsedLinks[j];
+        if ((fileItem.file === currentFile || fileItem.navPage === currentFile) && !fileItem.hash) {
+          markNavLinkActive(fileItem.link);
+          matched = true;
+        }
+      }
+    }
+
+    if (!matched) {
+      for (var k = 0; k < parsedLinks.length; k++) {
+        var fallbackItem = parsedLinks[k];
+        if (fallbackItem.file === currentFile || fallbackItem.navPage === currentFile) {
+          markNavLinkActive(fallbackItem.link);
+        }
+      }
+    }
+  }
+
+  function initializeScrollSpy() {
+    var links = getNavLinks();
+    if (!links.length) { return; }
+
+    var currentFile = normalizeRouteFile(window.location.pathname);
+    var entries = [];
+
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href');
+      var url = null;
+      try { url = new URL(href, window.location.href); } catch (e) { url = null; }
+      if (!url || !url.hash || normalizeRouteFile(url.pathname) !== currentFile) { continue; }
+      var section = null;
+      try { section = document.querySelector(url.hash); } catch (e) { section = null; }
+      if (section) {
+        entries.push({ link: links[i], section: section });
+      }
+    }
+
+    if (!entries.length) { return; }
+
+    var ticking = false;
+    function syncByScroll() {
+      ticking = false;
+      if (window.location.hash) { return; }
+      var scrollPos = window.scrollY + 140;
+      var activeEntry = null;
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].section.offsetTop <= scrollPos) {
+          activeEntry = entries[i];
+        }
+      }
+      if (!activeEntry) { return; }
+      clearNavActiveStates(links);
+      markNavLinkActive(activeEntry.link);
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncByScroll);
+      }
+    }, { passive: true });
   }
 
   function initializePageTransitions() {
@@ -327,7 +450,11 @@
   initializeThemeToggle();
   initializeLocalProfile();
   updateCurrentPage();
+  initializeScrollSpy();
   initializePageTransitions();
+
+  window.addEventListener('hashchange', updateCurrentPage);
+  window.addEventListener('popstate', updateCurrentPage);
 
   if (dropToggle && dropItem) {
     dropToggle.addEventListener('click', function (event) {
@@ -430,7 +557,6 @@
   var locationText = 'Location unavailable';
 
   function createTicker() {
-    // Purane ticker / bar hata do taake sirf ek hi bar rahe
     var oldTicker = document.querySelector('.ticker');
     if (oldTicker) { oldTicker.remove(); }
     var oldText = document.getElementById('tickerText');
