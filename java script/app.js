@@ -500,18 +500,42 @@
     var countElement = document.getElementById('visitorCount');
     if (!countElement) { return; }
 
-    var count = 0;
+    var namespace = 'alpine-ascents-site';
+    var key = 'unique-devices';
+    var isNewDevice = false;
+
     try {
-      count = parseInt(window.localStorage.getItem('aaVisitors'), 10) || 0;
-      if (!window.sessionStorage.getItem('aaCounted')) {
-        count += 1;
-        window.localStorage.setItem('aaVisitors', String(count));
-        window.sessionStorage.setItem('aaCounted', '1');
+      if (!window.localStorage.getItem('aaDeviceCounted')) {
+        isNewDevice = true;
+        window.localStorage.setItem('aaDeviceCounted', '1');
       }
     } catch (error) {
-      count = 1;
+      isNewDevice = false;
     }
-    countElement.textContent = String(count).padStart(4, '0');
+
+    var endpoint = 'https://api.counterapi.dev/v1/' + namespace + '/' + key + (isNewDevice ? '/up' : '/');
+
+    fetch(endpoint)
+      .then(function (response) {
+        if (!response.ok) { throw new Error('Counter request failed'); }
+        return response.json();
+      })
+      .then(function (data) {
+        var total = (data && typeof data.count === 'number') ? data.count : 1;
+        try {
+          window.localStorage.setItem('aaVisitors', String(total));
+        } catch (e) { /* Ignore storage errors */ }
+        countElement.textContent = String(total).padStart(4, '0');
+      })
+      .catch(function () {
+        var fallback = 1;
+        try {
+          fallback = parseInt(window.localStorage.getItem('aaVisitors'), 10) || 1;
+        } catch (e) {
+          fallback = 1;
+        }
+        countElement.textContent = String(fallback).padStart(4, '0');
+      });
   }
 
   function initializeScrollAnimations() {
